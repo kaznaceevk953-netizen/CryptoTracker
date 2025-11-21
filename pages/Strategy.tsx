@@ -3,49 +3,13 @@
 
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import type { Strategy, Trade } from '../types';
-import { PlusIcon, SearchIcon, BookIcon, TargetIcon, ArrowUpRightIcon, PencilIcon, CopyIcon, TrashIcon, RiskIcon, FocusIcon, CalendarIcon, StrategyIcon as StrategyPageIcon, ExclamationTriangleIcon, ArrowPathIcon } from '../constants';
+import { PlusIcon, SearchIcon, BookIcon, TargetIcon, ArrowUpRightIcon, PencilIcon, CopyIcon, TrashIcon, RiskIcon, FocusIcon, CalendarIcon, StrategyIcon as StrategyPageIcon, ArrowPathIcon } from '../constants';
 import { useLocale } from '../LocaleContext';
 // FIX: Centralize useAppContext hook
 import { useAppContext } from '../hooks/useAppContext';
-
-// Reusable Confirmation Modal
-const ConfirmationModal: React.FC<{ isOpen: boolean; onClose: () => void; onConfirm: () => void; title: string; message: React.ReactNode; }> = ({ isOpen, onClose, onConfirm, title, message }) => {
-    const { t } = useLocale();
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onClick={onClose} role="dialog" aria-modal="true">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="p-6">
-                    <div className="flex items-start">
-                        <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-                            <ExclamationTriangleIcon className="h-6 w-6 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 className="text-lg leading-6 font-bold text-gray-900 dark:text-gray-100">
-                                {title}
-                            </h3>
-                            <div className="mt-2">
-                                <div className="text-sm text-gray-500 dark:text-gray-400">
-                                    {message}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-gray-50 dark:bg-gray-800/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse rounded-b-2xl">
-                    <button type="button" className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm" onClick={onConfirm}>
-                        {t('strategy.deleteModal.confirm')}
-                    </button>
-                    <button type="button" className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:w-auto sm:text-sm" onClick={onClose}>
-                        {t('common.cancel')}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-};
+import { ConfirmationModal, StatCard, PageHeader, LoadingState, EmptyState } from '../components/shared';
 
 const StrategyModal: React.FC<{
     isOpen: boolean;
@@ -147,15 +111,6 @@ const StrategyModal: React.FC<{
 };
 
 
-const StatCard: React.FC<{ title: string; value: string; icon: React.ReactNode }> = ({ title, value, icon }) => (
-    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4">
-        <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-full">{icon}</div>
-        <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{value}</p>
-        </div>
-    </div>
-);
 
 const StrategyCard: React.FC<{ strategy: Strategy, trades: Trade[], onEdit: (strategy: Strategy) => void; onDelete: (strategyId: string) => void; }> = ({ strategy, trades, onEdit, onDelete }) => {
     const { t } = useLocale();
@@ -187,8 +142,10 @@ const StrategyCard: React.FC<{ strategy: Strategy, trades: Trade[], onEdit: (str
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
             <div className={`p-6 text-white bg-gradient-to-r ${strategy.color}`}>
                 <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="text-2xl font-bold">{strategy.name}</h3>
+                    <div className="flex-1">
+                        <Link to={`/strategies/${strategy.id}`} className="block hover:opacity-90 transition-opacity">
+                            <h3 className="text-2xl font-bold">{strategy.name}</h3>
+                        </Link>
                         <p className="text-sm text-white/80 mt-1 max-w-lg">{strategy.description}</p>
                         <div className="flex gap-2 mt-3">
                             {strategy.tags.map(tag => (
@@ -308,22 +265,28 @@ const StrategyPage: React.FC = () => {
 
   if (strategiesLoading) {
     return (
-        <div className="flex items-center justify-center min-h-[60vh]">
-            <div className="text-center text-gray-500 dark:text-gray-400">
-                <ArrowPathIcon className="w-12 h-12 mx-auto text-cyan-500 animate-spin" />
-                <h4 className="mt-4 text-lg font-semibold">{t('strategy.loading')}</h4>
-                <p className="text-sm">{t('strategy.loadingMessage')}</p>
-            </div>
-        </div>
+        <LoadingState 
+            title={t('strategy.loading')} 
+            message={t('strategy.loadingMessage')}
+        />
     );
   }
 
   return (
     <div className="space-y-6">
-        <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('strategy.title')}</h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">{t('strategy.subtitle')}</p>
-        </div>
+        <PageHeader 
+            title={t('strategy.title')} 
+            subtitle={t('strategy.subtitle')}
+            actions={
+                <button 
+                    onClick={handleOpenAddModal}
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity"
+                >
+                    <PlusIcon className="w-5 h-5" />
+                    {t('strategy.newStrategy')}
+                </button>
+            }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <StatCard title={t('strategy.statTotal')} value={stats.totalStrategies.toString()} icon={<BookIcon className="w-6 h-6 text-blue-500"/>} />
@@ -331,23 +294,15 @@ const StrategyPage: React.FC = () => {
             <StatCard title={t('strategy.statTotalPnl')} value={`${stats.totalPnl >= 0 ? '+' : '-'}$${Math.abs(stats.totalPnl).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`} icon={<ArrowUpRightIcon className="w-6 h-6 text-purple-500"/>} />
         </div>
 
-        <div className="flex flex-col md:flex-row gap-4 justify-between">
-            <div className="relative w-full md:w-1/3">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                    type="text"
-                    placeholder={t('strategy.searchPlaceholder')}
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800"
-                />
-            </div>
-            <button 
-                onClick={handleOpenAddModal}
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity">
-                <PlusIcon className="w-5 h-5" />
-                {t('strategy.newStrategy')}
-            </button>
+        <div className="relative w-full md:w-1/3">
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+                type="text"
+                placeholder={t('strategy.searchPlaceholder')}
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800"
+            />
         </div>
         
         <div className="space-y-6">
@@ -355,11 +310,11 @@ const StrategyPage: React.FC = () => {
                 <StrategyCard key={strategy.id} strategy={strategy} trades={trades} onEdit={handleOpenEditModal} onDelete={handleOpenDeleteConfirm} />
             ))}
             {filteredStrategies.length === 0 && (
-              <div className="text-center py-16 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <StrategyPageIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500"/>
-                <h4 className="mt-4 text-lg font-semibold">{t('strategy.noStrategiesFound')}</h4>
-                <p className="text-sm">{t('strategy.noStrategiesMessage')}</p>
-              </div>
+                <EmptyState
+                    icon={<StrategyPageIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500"/>}
+                    title={t('strategy.noStrategiesFound')}
+                    message={t('strategy.noStrategiesMessage')}
+                />
             )}
         </div>
         
@@ -369,6 +324,7 @@ const StrategyPage: React.FC = () => {
             onConfirm={handleDelete}
             title={t('strategy.deleteModal.title')}
             message={getConfirmationMessage()}
+            confirmText={t('strategy.deleteModal.confirm')}
         />
 
         <StrategyModal

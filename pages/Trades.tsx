@@ -2,64 +2,15 @@
 
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import type { Trade, Strategy } from '../types';
-import { SearchIcon, FilterIcon, DownloadIcon, ChevronDownIcon, ArrowUpRightIcon, ArrowDownRightIcon, TradesIcon, PencilIcon, CopyIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon, ExclamationTriangleIcon, FileSpreadsheetIcon, FilePdfIcon, ArrowPathIcon } from '../constants';
+import { SearchIcon, FilterIcon, DownloadIcon, ChevronDownIcon, ArrowUpRightIcon, ArrowDownRightIcon, TradesIcon, PencilIcon, CopyIcon, CheckIcon, PlusIcon, TrashIcon, XMarkIcon, FileSpreadsheetIcon, FilePdfIcon, ArrowPathIcon } from '../constants';
 import { useLocale } from '../LocaleContext';
 // FIX: Centralize useAppContext hook
 import { useAppContext } from '../hooks/useAppContext';
+import { ConfirmationModal, StatCard, PageHeader, LoadingState, EmptyState } from '../components/shared';
 
 declare const XLSX: any;
-
-// Reusable Confirmation Modal
-const ConfirmationModal: React.FC<{ isOpen: boolean; onClose: () => void; onConfirm: () => void; title: string; message: string; }> = ({ isOpen, onClose, onConfirm, title, message }) => {
-    const { t } = useLocale();
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="p-6">
-                    <div className="flex items-start">
-                        <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-                            <ExclamationTriangleIcon className="h-6 w-6 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 className="text-lg leading-6 font-bold text-gray-900 dark:text-gray-100" id="modal-title">
-                                {title}
-                            </h3>
-                            <div className="mt-2">
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    {message}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-gray-50 dark:bg-gray-800/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse rounded-b-2xl">
-                    <button type="button" className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm" onClick={onConfirm}>
-                        {t('common.delete')}
-                    </button>
-                    <button type="button" className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 sm:mt-0 sm:w-auto sm:text-sm" onClick={onClose}>
-                        {t('common.cancel')}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const StatCard: React.FC<{ title: string; value: string; change: string; changeType: 'increase' | 'decrease' }> = ({ title, value, change, changeType }) => (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-        <div className="flex justify-between items-start">
-            <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-                <p className="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">{value}</p>
-            </div>
-            {changeType === 'increase' ? <ArrowUpRightIcon className="w-6 h-6 text-green-500" /> : <ArrowDownRightIcon className="w-6 h-6 text-red-500" />}
-        </div>
-        <p className={`text-sm mt-2 ${changeType === 'increase' ? 'text-green-500' : 'text-red-500'}`}>{change}</p>
-    </div>
-);
 
 const TradeRow: React.FC<{ trade: Trade, strategies: Strategy[], isExpanded: boolean, onToggle: (id: string) => void, onStrategyChange: (tradeId: string, strategyId: string) => void, onUpdateTrade: (trade: Trade) => void, onDeleteTrade: (tradeId: string) => void, onEditTrade: (trade: Trade) => void }> = ({ trade, strategies, isExpanded, onToggle, onStrategyChange, onUpdateTrade, onDeleteTrade, onEditTrade }) => {
     const { t } = useLocale();
@@ -114,12 +65,12 @@ const TradeRow: React.FC<{ trade: Trade, strategies: Strategy[], isExpanded: boo
         <>
             <tr className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150">
                 <td className="py-4 px-4 font-medium">
-                    <div className="flex items-center gap-3">
+                    <Link to={`/trades/${trade.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
                             {trade.coinShort.substring(0, 2)}
                         </div>
                         <span className="dark:text-gray-200">{trade.coin}</span>
-                    </div>
+                    </Link>
                 </td>
                 <td className="py-4 px-4">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${typeColor}`}>{trade.type}</span>
@@ -471,29 +422,32 @@ const TradesPage: React.FC = () => {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('trades.title')}</h1>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">{t('trades.subtitle')}</p>
-            </div>
+            <PageHeader 
+                title={t('trades.title')} 
+                subtitle={t('trades.subtitle')}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <StatCard 
                     title={t('trades.statTotalPnl')}
                     value={stats.totalPnl >= 0 ? `+$${stats.totalPnl.toFixed(2)}` : `-$${Math.abs(stats.totalPnl).toFixed(2)}`}
                     change={t('trades.statPnlChange', { count: filteredTrades.length })}
-                    changeType={stats.totalPnl >= 0 ? 'increase' : 'decrease'} 
+                    changeType={stats.totalPnl >= 0 ? 'increase' : 'decrease'}
+                    icon={stats.totalPnl >= 0 ? <ArrowUpRightIcon className="w-6 h-6 text-green-500" /> : <ArrowDownRightIcon className="w-6 h-6 text-red-500" />}
                 />
                 <StatCard 
                     title={t('trades.statWinRate')}
                     value={`${stats.winRate.toFixed(1)}%`}
                     change={`${stats.wins}W / ${stats.losses}L`}
-                    changeType={stats.winRate >= 50 ? 'increase' : 'decrease'} 
+                    changeType={stats.winRate >= 50 ? 'increase' : 'decrease'}
+                    icon={stats.winRate >= 50 ? <ArrowUpRightIcon className="w-6 h-6 text-green-500" /> : <ArrowDownRightIcon className="w-6 h-6 text-red-500" />}
                 />
                  <StatCard 
                     title={t('trades.statTotalFees')}
                     value={`$${stats.totalFees.toFixed(2)}`}
                     change={t('trades.statFeesChange', { avg: (stats.totalFees / (filteredTrades.length || 1)).toFixed(2) })}
                     changeType='decrease'
+                    icon={<ArrowDownRightIcon className="w-6 h-6 text-red-500" />}
                 />
             </div>
 
@@ -565,10 +519,11 @@ const TradesPage: React.FC = () => {
 
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto">
                 {tradesLoading ? (
-                     <div className="text-center py-16 text-gray-500 dark:text-gray-400">
-                        <ArrowPathIcon className="w-12 h-12 mx-auto text-cyan-500 animate-spin" />
-                        <h4 className="mt-4 text-lg font-semibold">Loading Trades...</h4>
-                        <p className="text-sm">Fetching your latest trade data from the server.</p>
+                    <div className="p-8">
+                        <LoadingState 
+                            title="Loading Trades..." 
+                            message="Fetching your latest trade data from the server."
+                        />
                     </div>
                 ) : (
                     <table className="w-full text-sm text-left text-gray-800 dark:text-gray-200">
@@ -602,11 +557,11 @@ const TradesPage: React.FC = () => {
                             ) : (
                                 <tr>
                                     <td colSpan={8}>
-                                        <div className="text-center py-16 text-gray-500 dark:text-gray-400">
-                                            <TradesIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />
-                                            <h4 className="mt-4 text-lg font-semibold">{t('trades.noTradesFound')}</h4>
-                                            <p className="text-sm">{t('trades.noTradesMessage')}</p>
-                                        </div>
+                                        <EmptyState
+                                            icon={<TradesIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />}
+                                            title={t('trades.noTradesFound')}
+                                            message={t('trades.noTradesMessage')}
+                                        />
                                     </td>
                                 </tr>
                             )}

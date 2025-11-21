@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import type { Trade, Strategy } from '../types';
-import { useLocale } from '../LocaleContext';
+import type { Trade, Strategy } from '../../types';
+import { useLocale } from '../../LocaleContext';
 
 const TradeModal: React.FC<{
     isOpen: boolean;

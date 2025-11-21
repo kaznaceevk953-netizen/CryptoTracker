@@ -5,6 +5,7 @@ import { useAppContext } from '../hooks/useAppContext';
 import { useAuth } from '../AuthContext';
 import { QRCodeSVG } from 'qrcode.react';
 import type { Theme } from '../App';
+import { PageHeader } from '../components/shared';
 
 
 const SettingsCard: React.FC<{ title: string; icon: React.ReactNode; children: React.ReactNode }> = ({ title, icon, children }) => (
@@ -717,10 +718,10 @@ const SettingsPage: React.FC = () => {
     
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('settings.title')}</h1>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">{t('settings.subtitle')}</p>
-            </div>
+            <PageHeader 
+                title={t('settings.title')} 
+                subtitle={t('settings.subtitle')}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">

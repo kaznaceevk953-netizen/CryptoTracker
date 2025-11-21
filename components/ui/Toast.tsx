@@ -1,8 +1,8 @@
 
 import React, { useEffect } from 'react';
-import type { Toast as ToastType } from '../types';
-import { useLocale } from '../LocaleContext';
-import { CheckCircleIcon, ExclamationTriangleIcon, XMarkIcon } from '../constants';
+import type { Toast as ToastType } from '../../types';
+import { useLocale } from '../../LocaleContext';
+import { CheckCircleIcon, ExclamationTriangleIcon, XMarkIcon } from '../../constants';
 
 const Toast: React.FC<{ toast: ToastType; onDismiss: (id: number) => void }> = ({ toast, onDismiss }) => {
   const { t } = useLocale();
