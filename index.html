@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crypto Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      /* Simple toggle switch component styles */
+      .toggle-checkbox:checked {
+        right: 0;
+        border-color: #22D3EE;
+      }
+      .toggle-checkbox:checked + .toggle-label {
+        background-color: #22D3EE;
+      }
+      /* Centralized form input styles */
+      .form-input {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #D1D5DB;
+        border-radius: 0.5rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        background-color: #ffffff;
+        color: #111827;
+      }
+      .dark .form-input {
+        color: #F9FAFB;
+        background-color: #374151;
+        border-color: #4B5563;
+      }
+      .form-input:focus {
+        outline: 0;
+        border-color: #22D3EE;
+        box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.5);
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'system-ui', 'sans-serif'],
+              mono: ['Monaco', 'Courier New', 'monospace'],
+            },
+            colors: {
+              cyan: {
+                DEFAULT: '#22D3EE',
+                '400': '#22D3EE',
+              },
+              green: {
+                 DEFAULT: '#34D399',
+                '400': '#34D399',
+                '500': '#10B981',
+              },
+              red: {
+                DEFAULT: '#EF4444',
+                '400': '#EF4444',
+              },
+              purple: {
+                DEFAULT: '#A78BFA',
+                '400': '#A78BFA',
+              },
+              emerald: {
+                '500': '#10b981'
+              },
+              blue: {
+                '400': '#60A5FA',
+                '500': '#3B82F6',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "recharts": "https://aistudiocdn.com/recharts@^3.3.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "date-fns": "https://aistudiocdn.com/date-fns@^4.1.0",
+    "qrcode.react": "https://aistudiocdn.com/qrcode.react@^3.1.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-gray-50 dark:bg-gray-900">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

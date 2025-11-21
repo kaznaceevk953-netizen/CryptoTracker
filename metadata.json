@@ -1,0 +1,5 @@
+{
+  "name": "Crypto Tracker",
+  "description": "A comprehensive crypto trading tracker application to monitor profits, analyze performance, manage strategies, and sync trades automatically from exchanges.",
+  "requestFramePermissions": []
+}
