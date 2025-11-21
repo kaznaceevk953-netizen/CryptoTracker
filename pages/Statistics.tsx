@@ -8,6 +8,7 @@ import { subDays, subWeeks, subMonths, format, startOfDay, startOfWeek, startOfM
 import { useLocale } from '../LocaleContext';
 // FIX: Centralize useAppContext hook
 import { useAppContext } from '../hooks/useAppContext';
+import { StatCard, PageHeader } from '../components/shared';
 
 declare const html2canvas: any;
 declare const jspdf: any;
@@ -66,17 +67,6 @@ const DateRangeModal: React.FC<{
     );
 };
 
-const StatCard: React.FC<StatCardData> = ({ title, value, icon, iconBgColor }) => (
-    <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4">
-        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${iconBgColor}`}>
-            {icon}
-        </div>
-        <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{value}</p>
-        </div>
-    </div>
-);
 
 const EmptyChartState: React.FC<{title: string}> = ({title}) => {
     const { t } = useLocale();
@@ -402,22 +392,22 @@ const StatisticsPage: React.FC = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('statistics.title')}</h1>
-                    <p className="text-gray-600 dark:text-gray-400 mt-1">{timeRangeLabel}</p>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <button onClick={() => setIsDateModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                        <CalendarIcon className="w-5 h-5"/>
-                        {t('statistics.customRange')}
-                    </button>
-                    <button onClick={() => setIsExportModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity">
-                        <DownloadIcon className="w-5 h-5"/>
-                        {t('statistics.exportReport')}
-                    </button>
-                </div>
-            </div>
+            <PageHeader 
+                title={t('statistics.title')} 
+                subtitle={timeRangeLabel}
+                actions={
+                    <>
+                        <button onClick={() => setIsDateModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <CalendarIcon className="w-5 h-5"/>
+                            {t('statistics.customRange')}
+                        </button>
+                        <button onClick={() => setIsExportModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity">
+                            <DownloadIcon className="w-5 h-5"/>
+                            {t('statistics.exportReport')}
+                        </button>
+                    </>
+                }
+            />
 
             <div className="bg-white dark:bg-gray-800 p-2 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 self-start inline-flex">
                 <button 
@@ -441,10 +431,30 @@ const StatisticsPage: React.FC = () => {
             </div>
 
             <div ref={statsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                 <StatCard title={t('statistics.statTotalPnl')} value={stats.totalPnl >= 0 ? `+$${stats.totalPnl.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `-$${Math.abs(stats.totalPnl).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`} icon={<DollarIcon className="w-6 h-6 text-cyan-800" />} iconBgColor="bg-cyan-100" />
-                <StatCard title={t('statistics.statWinRate')} value={`${stats.winRate.toFixed(1)}%`} icon={<ActivityIcon className="w-6 h-6 text-green-800" />} iconBgColor="bg-green-100" />
-                <StatCard title={t('statistics.statTotalTrades')} value={stats.totalTrades.toString()} icon={<BarChartIcon className="w-6 h-6 text-purple-800" />} iconBgColor="bg-purple-100" />
-                <StatCard title={t('statistics.statAvgPnl')} value={`$${stats.avgPnl.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`} icon={<DollarIcon className="w-6 h-6 text-orange-800" />} iconBgColor="bg-orange-100" />
+                 <StatCard 
+                    title={t('statistics.statTotalPnl')} 
+                    value={stats.totalPnl >= 0 ? `+$${stats.totalPnl.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `-$${Math.abs(stats.totalPnl).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`} 
+                    icon={<DollarIcon className="w-6 h-6 text-cyan-800" />} 
+                    iconBgColor="bg-cyan-100" 
+                />
+                <StatCard 
+                    title={t('statistics.statWinRate')} 
+                    value={`${stats.winRate.toFixed(1)}%`} 
+                    icon={<ActivityIcon className="w-6 h-6 text-green-800" />} 
+                    iconBgColor="bg-green-100" 
+                />
+                <StatCard 
+                    title={t('statistics.statTotalTrades')} 
+                    value={stats.totalTrades.toString()} 
+                    icon={<BarChartIcon className="w-6 h-6 text-purple-800" />} 
+                    iconBgColor="bg-purple-100" 
+                />
+                <StatCard 
+                    title={t('statistics.statAvgPnl')} 
+                    value={`$${stats.avgPnl.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`} 
+                    icon={<DollarIcon className="w-6 h-6 text-orange-800" />} 
+                    iconBgColor="bg-orange-100" 
+                />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

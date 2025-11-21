@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import type { ApiConnection } from '../types';
-import { useLocale } from '../LocaleContext';
-import { ExclamationTriangleIcon } from '../constants';
+import type { ApiConnection } from '../../types';
+import { useLocale } from '../../LocaleContext';
+import { ExclamationTriangleIcon } from '../../constants';
 
 const ApiConnectionModal: React.FC<{
     isOpen: boolean;

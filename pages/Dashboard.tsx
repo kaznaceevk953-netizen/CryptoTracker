@@ -4,11 +4,11 @@ import React, { useMemo } from 'react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from 'recharts';
 import type { Trade, WeeklyPerformanceData, OpenPositionData } from '../types';
 import { TradesIcon, ArrowPathIcon } from '../constants';
-import type { Page } from '../App';
 import { useLocale } from '../LocaleContext';
 // FIX: Centralize useAppContext hook
 import { useAppContext } from '../hooks/useAppContext';
 import { startOfWeek, endOfWeek, isWithinInterval } from 'date-fns';
+import { PageHeader, LoadingState, EmptyState } from '../components/shared';
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   const { t } = useLocale();
@@ -76,10 +76,10 @@ const RecentTradesTable: React.FC<{trades: Trade[], tradesLoading: boolean}> = (
             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('dashboard.recentTrades')}</h3>
             <div className="overflow-x-auto">
                 {tradesLoading ? (
-                    <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-                        <ArrowPathIcon className="w-8 h-8 mx-auto text-cyan-500 animate-spin" />
-                        <p className="mt-2 text-sm">Loading trades...</p>
-                    </div>
+                    <LoadingState 
+                        title="Loading trades..." 
+                        icon={<ArrowPathIcon className="w-8 h-8 mx-auto text-cyan-500 animate-spin" />}
+                    />
                 ) : recentTrades.length > 0 ? (
                     <table className="w-full text-sm text-left">
                         <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase">
@@ -111,11 +111,11 @@ const RecentTradesTable: React.FC<{trades: Trade[], tradesLoading: boolean}> = (
                         </tbody>
                     </table>
                 ) : (
-                    <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-                        <TradesIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />
-                        <h4 className="mt-4 text-lg font-semibold">{t('dashboard.noRecentTrades')}</h4>
-                        <p className="text-sm">{t('dashboard.noRecentTradesMessage')}</p>
-                    </div>
+                    <EmptyState
+                        icon={<TradesIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />}
+                        title={t('dashboard.noRecentTrades')}
+                        message={t('dashboard.noRecentTradesMessage')}
+                    />
                 )}
             </div>
         </>
@@ -176,11 +176,10 @@ const OpenPositionsChart: React.FC<{ data: OpenPositionData[], totalOpen: number
     </>
     );
 };
-interface DashboardPageProps {
-    setActivePage: (page: Page) => void;
-}
+import { useNavigate } from 'react-router-dom';
 
-const DashboardPage: React.FC<DashboardPageProps> = ({ setActivePage }) => {
+const DashboardPage: React.FC = () => {
+    const navigate = useNavigate();
     const { t } = useLocale();
     const { trades, tradesLoading } = useAppContext();
 
@@ -251,23 +250,23 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ setActivePage }) => {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('dashboard.title')}</h1>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">{t('dashboard.subtitle')}</p>
-            </div>
+            <PageHeader 
+                title={t('dashboard.title')} 
+                subtitle={t('dashboard.subtitle')}
+            />
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 <TotalProfitLossCard totalPnl={totalPnl} />
-                <div onClick={() => setActivePage('Statistics')} className="col-span-1 lg:col-span-3 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                <div onClick={() => navigate('/statistics')} className="col-span-1 lg:col-span-3 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
                     <WeeklyPerformanceChart data={weeklyPerformanceData} />
                 </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                 <div onClick={() => setActivePage('Trades')} className="lg:col-span-2 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                 <div onClick={() => navigate('/trades')} className="lg:col-span-2 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
                     <RecentTradesTable trades={trades} tradesLoading={tradesLoading} />
                 </div>
                 <div className="lg:col-span-1 space-y-6">
                     <AISummary />
-                    <div onClick={() => setActivePage('Trades')} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
+                    <div onClick={() => navigate('/trades')} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 cursor-pointer">
                         <OpenPositionsChart data={openPositionsAnalysis.pieData} totalOpen={openPositionsAnalysis.totalOpen} />
                     </div>
                 </div>

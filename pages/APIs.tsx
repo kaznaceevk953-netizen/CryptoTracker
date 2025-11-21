@@ -1,47 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import type { ApiConnection } from '../types';
-import { PlusIcon, KeyIcon, CheckCircleIcon, InfoIcon, TrashIcon, EyeIcon, EyeOffIcon, CopyIcon, CheckIcon, LinkIcon, ArrowUpRightIcon, ExclamationTriangleIcon, PencilIcon, ArrowPathIcon } from '../constants';
+import { PlusIcon, KeyIcon, CheckCircleIcon, InfoIcon, TrashIcon, EyeIcon, EyeOffIcon, CopyIcon, CheckIcon, LinkIcon, ArrowUpRightIcon, PencilIcon } from '../constants';
 import { useLocale } from '../LocaleContext';
 import { useAppContext } from '../hooks/useAppContext';
-import ApiConnectionModal from '../components/ApiConnectionModal';
-
-const ConfirmationModal: React.FC<{ isOpen: boolean; onClose: () => void; onConfirm: () => void; title: string; message: React.ReactNode; }> = ({ isOpen, onClose, onConfirm, title, message }) => {
-    const { t } = useLocale();
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onClick={onClose} role="dialog" aria-modal="true">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="p-6">
-                    <div className="flex items-start">
-                        <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-                            <ExclamationTriangleIcon className="h-6 w-6 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 className="text-lg leading-6 font-bold text-gray-900 dark:text-gray-100">{title}</h3>
-                            <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">{message}</div>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-gray-50 dark:bg-gray-800/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse rounded-b-2xl">
-                    <button onClick={onConfirm} type="button" className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">{t('common.delete')}</button>
-                    <button onClick={onClose} type="button" className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm">{t('common.cancel')}</button>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-
-const StatCard: React.FC<{ title: string; value: string; icon: React.ReactNode }> = ({ title, value, icon }) => (
-    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4">
-        <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-full">{icon}</div>
-        <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{value}</p>
-        </div>
-    </div>
-);
+import ApiConnectionModal from '../components/modals/ApiConnectionModal';
+import { ConfirmationModal, StatCard, PageHeader, LoadingState, EmptyState } from '../components/shared';
 
 const ApiKeyInput: React.FC<{ label: string; value: string }> = ({ label, value }) => {
     const [isVisible, setIsVisible] = useState(false);
@@ -201,22 +164,28 @@ const APIsPage: React.FC = () => {
     
     if (apiConnectionsLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <div className="text-center text-gray-500 dark:text-gray-400">
-                    <ArrowPathIcon className="w-12 h-12 mx-auto text-cyan-500 animate-spin" />
-                    <h4 className="mt-4 text-lg font-semibold">Loading API Connections...</h4>
-                    <p className="text-sm">Fetching your connections from the server.</p>
-                </div>
-            </div>
+            <LoadingState 
+                title="Loading API Connections..." 
+                message="Fetching your connections from the server."
+            />
         );
     }
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-50">{t('apis.title')}</h1>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">{t('apis.subtitle')}</p>
-            </div>
+            <PageHeader 
+                title={t('apis.title')} 
+                subtitle={t('apis.subtitle')}
+                actions={
+                    <button 
+                        onClick={handleOpenAddModal}
+                        className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity"
+                    >
+                        <PlusIcon className="w-5 h-5" />
+                        {t('apis.addApiKey')}
+                    </button>
+                }
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <StatCard title={t('apis.statConnected')} value={stats.connected} icon={<KeyIcon className="w-6 h-6 text-blue-500" />} />
@@ -238,25 +207,16 @@ const APIsPage: React.FC = () => {
                 </div>
             </div>
 
-            <div className="flex justify-end">
-                <button 
-                    onClick={handleOpenAddModal}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-400 to-green-400 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity">
-                    <PlusIcon className="w-5 h-5" />
-                    {t('apis.addApiKey')}
-                </button>
-            </div>
-
             {apiConnections.length > 0 ? (
                 <div className="space-y-6">
                     {apiConnections.map(api => <ApiCard key={api.id} api={api} onEdit={handleOpenEditModal} onDelete={handleOpenDeleteConfirm} />)}
                 </div>
             ) : (
-                 <div className="text-center py-16 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-                    <KeyIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500"/>
-                    <h4 className="mt-4 text-lg font-semibold">{t('apis.noConnectionsFound')}</h4>
-                    <p className="text-sm">{t('apis.noConnectionsMessage')}</p>
-                </div>
+                <EmptyState
+                    icon={<KeyIcon className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500"/>}
+                    title={t('apis.noConnectionsFound')}
+                    message={t('apis.noConnectionsMessage')}
+                />
             )}
 
             <div>

@@ -1,43 +1,56 @@
 import React from 'react';
-import type { Page } from '../App';
-import { DashboardIcon, TradesIcon, StatisticsIcon, StrategyIcon, APIsIcon, SettingsIcon, ArrowRightOnRectangleIcon } from '../constants';
-import { useLocale } from '../LocaleContext';
-import { useAuth } from '../AuthContext';
+import { NavLink, useLocation } from 'react-router-dom';
+import { DashboardIcon, TradesIcon, StatisticsIcon, StrategyIcon, APIsIcon, SettingsIcon, ArrowRightOnRectangleIcon } from '../../constants';
+import { useLocale } from '../../LocaleContext';
+import { useAuth } from '../../AuthContext';
 
 interface SidebarProps {
-  activePage: Page;
-  setActivePage: (page: Page) => void;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }
 
+const navLinks = [
+  { name: 'Dashboard', path: '/dashboard', icon: DashboardIcon, translationKey: 'sidebar.dashboard' },
+  { name: 'Trades', path: '/trades', icon: TradesIcon, translationKey: 'sidebar.trades' },
+  { name: 'Statistics', path: '/statistics', icon: StatisticsIcon, translationKey: 'sidebar.statistics' },
+  { name: 'Strategy', path: '/strategies', icon: StrategyIcon, translationKey: 'sidebar.strategy' },
+  { name: 'APIs', path: '/api-connections', icon: APIsIcon, translationKey: 'sidebar.apis' },
+  { name: 'Settings', path: '/settings', icon: SettingsIcon, translationKey: 'sidebar.settings' },
+];
+
 const NavItem: React.FC<{
-  pageName: Page;
-  activePage: Page;
-  setActivePage: (page: Page) => void;
+  to: string;
+  icon: React.ComponentType<{ className?: string }>;
+  translationKey: string;
   setIsOpen: (isOpen: boolean) => void;
-  children: React.ReactNode;
-}> = ({ pageName, activePage, setActivePage, setIsOpen, children }) => {
-  const isActive = activePage === pageName;
+}> = ({ to, icon: Icon, translationKey, setIsOpen }) => {
+  const { t } = useLocale();
+  const location = useLocation();
+  
+  // Check if current route matches (including nested routes)
+  const isActive = location.pathname === to || location.pathname.startsWith(to + '/');
+
   return (
     <li>
-      <button
-        onClick={() => {
-            setActivePage(pageName);
-            setIsOpen(false);
-        }}
-        className={`flex items-center w-full p-3 my-1 rounded-lg transition-colors duration-200 ${
-          isActive ? 'bg-gray-700 text-white' : 'text-gray-400 hover:bg-gray-700/50 hover:text-white'
-        }`}
+      <NavLink
+        to={to}
+        onClick={() => setIsOpen(false)}
+        className={({ isActive: navIsActive }) => 
+          `flex items-center w-full p-3 my-1 rounded-lg transition-colors duration-200 ${
+            navIsActive || isActive
+              ? 'bg-gray-700 text-white' 
+              : 'text-gray-400 hover:bg-gray-700/50 hover:text-white'
+          }`
+        }
       >
-        {children}
-      </button>
+        <Icon className="w-5 h-5 mr-3" />
+        {t(translationKey)}
+      </NavLink>
     </li>
   );
 };
 
-
-const SidebarContent: React.FC<Omit<SidebarProps, 'isOpen'>> = ({ activePage, setActivePage, setIsOpen }) => {
+const SidebarContent: React.FC<Omit<SidebarProps, 'isOpen'>> = ({ setIsOpen }) => {
     const { t } = useLocale();
     const { currentUser, logout } = useAuth();
     
@@ -56,24 +69,15 @@ const SidebarContent: React.FC<Omit<SidebarProps, 'isOpen'>> = ({ activePage, se
 
         <nav className="flex-1">
             <ul>
-            <NavItem pageName="Dashboard" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <DashboardIcon className="w-5 h-5 mr-3" /> {t('sidebar.dashboard')}
-            </NavItem>
-            <NavItem pageName="Trades" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <TradesIcon className="w-5 h-5 mr-3" /> {t('sidebar.trades')}
-            </NavItem>
-            <NavItem pageName="Statistics" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <StatisticsIcon className="w-5 h-5 mr-3" /> {t('sidebar.statistics')}
-            </NavItem>
-            <NavItem pageName="Strategy" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <StrategyIcon className="w-5 h-5 mr-3" /> {t('sidebar.strategy')}
-            </NavItem>
-            <NavItem pageName="APIs" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <APIsIcon className="w-5 h-5 mr-3" /> {t('sidebar.apis')}
-            </NavItem>
-            <NavItem pageName="Settings" activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen}>
-                <SettingsIcon className="w-5 h-5 mr-3" /> {t('sidebar.settings')}
-            </NavItem>
+                {navLinks.map(link => (
+                    <NavItem
+                        key={link.path}
+                        to={link.path}
+                        icon={link.icon}
+                        translationKey={link.translationKey}
+                        setIsOpen={setIsOpen}
+                    />
+                ))}
             </ul>
         </nav>
 
@@ -96,12 +100,13 @@ const SidebarContent: React.FC<Omit<SidebarProps, 'isOpen'>> = ({ activePage, se
     </>
     );
 };
-const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, setIsOpen }) => {
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
   return (
       <>
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex flex-col w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white p-4 shrink-0">
-            <SidebarContent activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen} />
+            <SidebarContent setIsOpen={setIsOpen} />
         </aside>
 
         {/* Mobile Sidebar */}
@@ -110,7 +115,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, se
             <div className="absolute inset-0 bg-black/50" onClick={() => setIsOpen(false)}></div>
             {/* Panel */}
             <aside className={`relative flex flex-col w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white p-4 h-full transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                <SidebarContent activePage={activePage} setActivePage={setActivePage} setIsOpen={setIsOpen} />
+                <SidebarContent setIsOpen={setIsOpen} />
             </aside>
         </div>
       </>
